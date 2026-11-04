@@ -30,14 +30,20 @@ public class AmsNativeProvider {
         if (!LIBRARY_LOADED) {
             LIBRARY_LOADED = amsNativeDao.loadAmsLibrary(libraryName);
         }
-        try {
-            amsNativeDao.setupAmsLibrary(amsSettings);
-        }
-        catch (Exception ex) {
-            logger.debug("Failed to setup AMS using the supplied configuration settings!", ex);
+        if (!LIBRARY_LOADED) {
             return false;
         }
-        return LIBRARY_LOADED;
+        try {
+            if (amsNativeDao.setupAmsLibrary(amsSettings)) {
+                return true;
+            }
+            // The native side prints the z4opencfg error code to stderr.
+            logger.error("The AMS library failed to open its data files.");
+        }
+        catch (Exception ex) {
+            logger.error("Failed to setup AMS using the supplied configuration settings!", ex);
+        }
+        return false;
     }
 
     /**

@@ -52,7 +52,7 @@ public class AmsNativeDao {
      * Calls the AMS z4close() method which closes the system.
      * @return true if closed, false if system was not already running.
      */
-    public native boolean closeAmsLibrary();
+    public synchronized native boolean closeAmsLibrary();
 
     /**
      * Wrapper to the AMS z4adrinq() method using {address} as input.

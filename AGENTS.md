@@ -4,7 +4,7 @@ This file provides guidance to coding agents working with code in this repositor
 
 ## Project overview
 
-A WAR-packaged Java web service that exposes the closed-source USPS Address Matching System (AMS) C library through a JSON / XML / JSONP HTTP API. Java calls the AMS library via JNI through a thin C shim built in this repo. Targets Java 21, Tomcat 11, Jakarta Servlet 6.1.
+A WAR-packaged Java web service that exposes the closed-source USPS Address Matching System (AMS) C library through a JSON / XML HTTP API. Java calls the AMS library via JNI through a thin C shim built in this repo. Targets Java 21, Tomcat 11, Jakarta Servlet 6.1.
 
 ## Build, run, deploy
 
@@ -33,9 +33,9 @@ Runtime config is `src/main/resources/app.properties`; start from the `app.examp
 
 ## Architecture
 
-**Bootstrap.** `Application` is a `@WebListener` that the container discovers automatically. On context init it builds an `AmsSettings` record from the config and creates the single `AmsNativeProvider`, then stores itself in a servlet-context attribute. Non-servlet callers such as `AmsTest` can instantiate it and call `bootstrap()` / `shutdown()` directly. `AmsNativeProvider.load()` calls `System.loadLibrary` once per JVM, guarded by a static flag, and then the JNI `setupAmsLibrary`.
+**Bootstrap.** `Application` is a `@WebListener` that the container discovers automatically. On context init it builds an `AmsSettings` record from the config and creates the single `AmsNativeProvider`, then stores itself in a servlet-context attribute. If bootstrap fails, it throws, and Tomcat refuses to start the webapp. Non-servlet callers such as `AmsTest` can instantiate it and call `bootstrap()` / `shutdown()` directly. `AmsNativeProvider.load()` calls `System.loadLibrary` once per JVM, guarded by a static flag, and then the JNI `setupAmsLibrary`.
 
-**Request path.** The servlets for `/api/validate/*`, `/api/inquiry/*`, and `/api/citystate/*` each extend `BaseApiController<InputType>`. GET takes a single input from query params. POST takes a JSON array and returns a batch response. Controllers never write to the response. They store a response object with `ApiFilter.setApiResponse(...)`. `ApiFilter` is mapped to `/api/*` and calls `chain.doFilter` first. Afterward it serializes the stored object as JSON, XML, or JSONP, depending on the `format` query parameter. JSONP uses the `callback` parameter.
+**Request path.** The servlets for `/api/validate/*`, `/api/inquiry/*`, and `/api/citystate/*` each extend `BaseApiController<InputType>`. GET takes a single input from query params. POST takes a JSON array and returns a batch response. Controllers never write to the response. They store a response object with `ApiFilter.setApiResponse(...)`. `ApiFilter` is mapped to `/api/*` and calls `chain.doFilter` first. Afterward it serializes the stored object as JSON or XML, depending on the `format` query parameter.
 
 **JNI bridge.** `AmsNativeDao` declares the `native` methods, and `src/main/c/AmsNativeDao.c` / `.h` implement them. The query methods are `synchronized` because the USPS AMS library is not thread-safe. The rest of the code goes through `AmsNativeProvider`; keep `AmsNativeDao` limited to JNI signatures.
 

@@ -29,10 +29,6 @@
                 errorMessage.textContent = 'Unable to reach the status API.';
                 errorMessage.hidden = false;
             }
-            else if (!status.success) {
-                errorMessage.textContent = 'The AMS library failed to initialize. Check the server log.';
-                errorMessage.hidden = false;
-            }
             else {
                 document.getElementById('api-version').textContent = status.apiVersion;
                 document.getElementById('data-expire-days').textContent = status.dataExpireDays;

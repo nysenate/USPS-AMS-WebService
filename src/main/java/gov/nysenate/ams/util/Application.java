@@ -22,21 +22,25 @@ public final class Application implements ServletContextListener {
 
     private Properties config;
     private AmsNativeProvider amsNativeProvider;
+    private boolean opened;
 
     public Application() {}
 
+    /** Throws if bootstrap fails, so the container refuses to start the webapp. */
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        boolean ok = bootstrap();
-        sce.getServletContext().setAttribute("init", ok);
+        if (!bootstrap()) {
+            throw new IllegalStateException("AMS application bootstrap failed. See the log above for the cause.");
+        }
         sce.getServletContext().setAttribute(CONTEXT_ATTRIBUTE, this);
-        logger.info("AMS application bootstrap: {}", ok);
+        logger.info("AMS application bootstrap succeeded.");
     }
 
+    /** The container calls this even after a failed start, when the AMS may be unloaded or unopened. */
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         logger.info("Shutting down AMS application");
-        if (amsNativeProvider != null && amsNativeProvider.shutDown()) {
+        if (opened && amsNativeProvider.shutDown()) {
             logger.info("Closed the AMS instance.");
         }
     }
@@ -61,7 +65,8 @@ public final class Application implements ServletContextListener {
 
         String libraryName = config.getProperty("shared.library.name", "amsnative").strip();
         this.amsNativeProvider = new AmsNativeProvider(libraryName, amsSettings);
-        return amsNativeProvider.load();
+        this.opened = amsNativeProvider.load();
+        return opened;
     }
 
     public Properties getConfig() {

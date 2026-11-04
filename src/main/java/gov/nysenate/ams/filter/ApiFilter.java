@@ -4,6 +4,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 
 import jakarta.servlet.*;
+import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,20 +25,21 @@ public class ApiFilter implements Filter {
             .enable(SerializationFeature.INDENT_OUTPUT).build();
 
     /** Available format types */
-    public enum FormatType { JSON, XML, JSONP }
+    public enum FormatType { JSON, XML }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+        // Responses can contain text parsed from user input.
+        ((HttpServletResponse) response).setHeader("X-Content-Type-Options", "nosniff");
         chain.doFilter(request, response);
         formatResponse(request, response);
         sendResponse(request, response);
     }
 
     /** Obtains the response object and serializes it using the format specified in the request parameters.
-     *  The default output format is JSON. The default format will be used in the following cases:
-     *  - No format specified in the parameters.
-     *  - Invalid format specified in the parameters.
+     *  The output format is JSON when no format is specified. An unrecognized format throws
+     *  IllegalArgumentException.
      * @param request   ServletRequest
      */
     private void formatResponse(ServletRequest request, ServletResponse response) {
@@ -57,14 +59,6 @@ public class ApiFilter implements Filter {
             request.setAttribute(FORMATTED_RESPONSE_KEY, xml);
             response.setContentType("application/xml");
             response.setContentLength(xml.length());
-        }
-        else if (format == FormatType.JSONP) {
-            String callback = request.getParameter("callback");
-            String json = jsonMapper.writeValueAsString(responseObj);
-            String jsonp = String.format("%s(%s);", callback, json);
-            request.setAttribute(FORMATTED_RESPONSE_KEY, jsonp);
-            response.setContentType("application/javascript");
-            response.setContentLength(jsonp.length());
         }
         else {
             String json = jsonMapper.writeValueAsString(responseObj);

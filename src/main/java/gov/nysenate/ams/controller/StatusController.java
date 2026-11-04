@@ -6,7 +6,6 @@ import gov.nysenate.ams.provider.AmsNativeProvider;
 import gov.nysenate.ams.util.Application;
 
 import jakarta.servlet.ServletConfig;
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,22 +15,17 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 public class StatusController extends HttpServlet {
     private AmsNativeProvider amsNativeProvider;
-    private boolean initialized;
 
     @Override
     public void init(ServletConfig config) {
-        ServletContext context = config.getServletContext();
-        Application app = (Application) context.getAttribute(Application.CONTEXT_ATTRIBUTE);
+        Application app = (Application) config.getServletContext().getAttribute(Application.CONTEXT_ATTRIBUTE);
         this.amsNativeProvider = app.getAmsNativeProvider();
-        // The native methods throw if bootstrap failed before the library was loaded.
-        this.initialized = Boolean.TRUE.equals(context.getAttribute("init"));
     }
 
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) {
-        StatusResponse status = initialized
-                ? new StatusResponse(true, amsNativeProvider.getApiVersion(), amsNativeProvider.getDataExpireDays())
-                : StatusResponse.unavailable();
+        StatusResponse status = new StatusResponse(amsNativeProvider.getApiVersion(),
+                amsNativeProvider.getDataExpireDays());
         ApiFilter.setApiResponse(status, request);
     }
 }
