@@ -9,7 +9,6 @@
 #include <stdlib.h>	/* exit() */
 #include <zip4.h>	/* z4opencfg() */
 #include "config.h"	/* set_config_from_file() */
-#include "tcp.h"	/* do_main_loop() */
 
 #define DEFAULT_CONFIG_FNAME "ams.cfg"
 

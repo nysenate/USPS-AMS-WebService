@@ -6,7 +6,7 @@
 
 TARGETS= ams
 
-ams: ams.c config.c tcp.c
+ams: ams.c config.c
 	$(CC) -Wall -I/opt/usps_ams $+ -o $@ -L/opt/usps_ams -lz4lnx64
 
 clean:
