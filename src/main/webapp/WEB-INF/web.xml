@@ -47,4 +47,14 @@
         <url-pattern>/api/citystate/*</url-pattern>
     </servlet-mapping>
 
+    <servlet>
+        <display-name>StatusController</display-name>
+        <servlet-name>StatusController</servlet-name>
+        <servlet-class>gov.nysenate.ams.controller.StatusController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>StatusController</servlet-name>
+        <url-pattern>/api/status/*</url-pattern>
+    </servlet-mapping>
+
 </web-app>

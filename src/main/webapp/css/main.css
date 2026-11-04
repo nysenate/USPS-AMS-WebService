@@ -13,6 +13,17 @@ select {
     color: #222;
 }
 
+button,
+input,
+select {
+    font-family: inherit;
+    margin: 0;
+}
+
+button {
+    cursor: pointer;
+}
+
 body {
     font-size: 1em;
     line-height: 1.4;
@@ -240,6 +251,7 @@ label.dd {
 }
 
 table.light-table {
+    border-collapse:collapse;
     width:100%;
     border:1px solid #ddd;
 }

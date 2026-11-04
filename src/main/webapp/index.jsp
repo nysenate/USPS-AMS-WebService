@@ -7,7 +7,6 @@
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width">
 
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/normalize.min.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/main.css">
     <script>window.contextPath = "${pageContext.request.contextPath}";</script>
     <script src="${pageContext.request.contextPath}/js/app.js" defer></script>

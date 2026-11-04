@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>AMS License Info</title>
+</head>
+<body>
+    <h3>AMS License Info</h3>
+    <hr/>
+    <p>Api Version: <span id='api-version'></span></p>
+    <p>Days Until Data Expires: <span id='data-expire-days'></span></p>
+    <p id='status-error' hidden></p>
+    <script>
+        (async () => {
+            let status;
+            try {
+                const response = await fetch('api/status');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                status = await response.json();
+            }
+            catch (error) {
+                console.error(error);
+                status = null;
+            }
+            const errorMessage = document.getElementById('status-error');
+            if (status === null) {
+                errorMessage.textContent = 'Unable to reach the status API.';
+                errorMessage.hidden = false;
+            }
+            else if (!status.success) {
+                errorMessage.textContent = 'The AMS library failed to initialize. Check the server log.';
+                errorMessage.hidden = false;
+            }
+            else {
+                document.getElementById('api-version').textContent = status.apiVersion;
+                document.getElementById('data-expire-days').textContent = status.dataExpireDays;
+            }
+        })();
+    </script>
+</body>
+</html>
