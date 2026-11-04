@@ -1,11 +1,9 @@
 package gov.nysenate.ams.script;
 
-import gov.nysenate.ams.dao.AmsNativeDao;
 import gov.nysenate.ams.model.Address;
 import gov.nysenate.ams.model.AddressInquiryResult;
-import gov.nysenate.ams.model.AmsSettings;
+import gov.nysenate.ams.provider.AmsNativeProvider;
 import gov.nysenate.ams.util.Application;
-import org.apache.commons.configuration2.PropertiesConfiguration;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import tools.jackson.databind.ObjectMapper;
@@ -22,16 +20,9 @@ public class AmsTest {
         }
         logger.info("Library Path: {}", System.getProperty("java.library.path"));
 
-        PropertiesConfiguration config = app.getConfig();
-        var amsNativeDao = new AmsNativeDao();
-        AmsSettings amsSettings = AmsSettings.fromConfig(config);
-        amsNativeDao.loadAmsLibrary("amsnative");
-        if (amsNativeDao.setupAmsLibrary(amsSettings)) {
-            logger.info("Setup AMS successfully!");
-        }
-
+        AmsNativeProvider amsNativeProvider = app.getAmsNativeProvider();
         Address inputAddress = new Address("Fairlawn Ave", "", "Albany", "NY", "12203", "");
-        AddressInquiryResult res = amsNativeDao.addressInquiry(inputAddress);
+        AddressInquiryResult res = amsNativeProvider.addressInquiry(inputAddress);
         String str = "";
         try {
             str = mapper.writeValueAsString(res);
@@ -41,7 +32,7 @@ public class AmsTest {
         }
         System.out.println(str);
 
-        if (amsNativeDao.closeAmsLibrary()) {
+        if (amsNativeProvider.shutDown()) {
             logger.info("Closed AMS successfully!");
         }
 

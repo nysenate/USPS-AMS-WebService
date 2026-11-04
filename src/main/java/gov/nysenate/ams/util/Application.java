@@ -5,11 +5,12 @@ import gov.nysenate.ams.provider.AmsNativeProvider;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
-import org.apache.commons.configuration2.PropertiesConfiguration;
-import org.apache.commons.configuration2.builder.fluent.Configurations;
-import org.apache.commons.configuration2.ex.ConfigurationException;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 
 @WebListener
 public final class Application implements ServletContextListener {
@@ -19,7 +20,7 @@ public final class Application implements ServletContextListener {
 
     public static final String CONTEXT_ATTRIBUTE = "ams";
 
-    private PropertiesConfiguration config;
+    private Properties config;
     private AmsNativeProvider amsNativeProvider;
 
     public Application() {}
@@ -41,10 +42,15 @@ public final class Application implements ServletContextListener {
     }
 
     public boolean bootstrap() {
-        try {
-            this.config = new Configurations().properties(DEFAULT_PROPERTY_FILENAME);
-        } catch (ConfigurationException e) {
-            logger.error("Failed to pull in properties!");
+        try (InputStream in = Application.class.getClassLoader().getResourceAsStream(DEFAULT_PROPERTY_FILENAME)) {
+            if (in == null) {
+                logger.error("Could not find {} on the classpath!", DEFAULT_PROPERTY_FILENAME);
+                return false;
+            }
+            this.config = new Properties();
+            config.load(in);
+        } catch (IOException e) {
+            logger.error("Failed to pull in properties!", e);
             return false;
         }
         AmsSettings amsSettings = AmsSettings.fromConfig(config);
@@ -53,12 +59,12 @@ public final class Application implements ServletContextListener {
             return false;
         }
 
-        String libraryName = config.getString("shared.library.name", "amsnative");
+        String libraryName = config.getProperty("shared.library.name", "amsnative").strip();
         this.amsNativeProvider = new AmsNativeProvider(libraryName, amsSettings);
         return amsNativeProvider.load();
     }
 
-    public PropertiesConfiguration getConfig() {
+    public Properties getConfig() {
         return config;
     }
 

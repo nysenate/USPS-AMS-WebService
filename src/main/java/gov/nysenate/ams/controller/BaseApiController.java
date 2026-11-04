@@ -4,7 +4,6 @@ import gov.nysenate.ams.client.response.BatchResponse;
 import gov.nysenate.ams.filter.ApiFilter;
 import gov.nysenate.ams.provider.AmsNativeProvider;
 import gov.nysenate.ams.util.Application;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +27,7 @@ public abstract class BaseApiController<InputType> extends HttpServlet {
     protected AmsNativeProvider amsNativeProvider;
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String json = IOUtils.toString(request.getInputStream(), StandardCharsets.UTF_8);
+        String json = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
 
         List<InputType> inputs = new ArrayList<>();
         try {
