@@ -118,7 +118,7 @@
                                         <input ng-model='validateInput.zip5' maxlength="5" type='text'/>
                                     </li>
                                     <li>
-                                        <button ng-click='sendValidateRequest()' style='margin-top:10px;' class='submit' >Validate Address</button>
+                                        <button style='margin-top:10px;' class='submit'>Validate Address</button>
                                     </li>
                                 </ul>
                             </div>
@@ -135,7 +135,7 @@
                                     <input ng-model='cityStateInput.zip5' maxlength='5' type='text' />
                                 </li>
                                 <li>
-                                    <button ng-click='sendCityStateRequest()' style='margin-top:10px;' class='submit'>City State Inquiry</button>
+                                    <button style='margin-top:10px;' class='submit'>City State Inquiry</button>
                                 </li>
                             </ul>
                         </form>
@@ -156,7 +156,7 @@
                                     <input ng-model='inquiryInput.zip4' maxlength="4" type='text'/>
                                 </li>
                                 <li>
-                                    <button ng-click='sendInquiryRequest()' style='margin-top:10px;' class='submit'>Zip 9 Inquiry</button>
+                                    <button style='margin-top:10px;' class='submit'>Zip 9 Inquiry</button>
                                 </li>
                             </ul>
                         </form>
@@ -225,7 +225,7 @@
                             </div>
                             <hr/>
                         </div>
-                        <div id='address-records-container' ng-hide='result.empty'>
+                        <div id='address-records-container' ng-show='result.records.length'>
                             <div class='section-row'>
                                 <p><span style='font-size:13px;font-weight:bold;color:#058;'>Matching Address Records</span></p>
                             </div>
