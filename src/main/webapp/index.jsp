@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
-<html ng-app='ams'>
+<html>
 <head>
     <meta charset="utf-8">
     <title></title>
@@ -9,16 +9,12 @@
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/normalize.min.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/main.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/vendor/jquery-ui-1.11.4.custom.css">
     <script>window.contextPath = "${pageContext.request.contextPath}";</script>
-    <script src="${pageContext.request.contextPath}/js/vendor/jquery-1.12.2.min.js" type="text/javascript"></script>
-    <script src="${pageContext.request.contextPath}/js/vendor/jquery-ui-1.11.4.custom.min.js" type="text/javascript"></script>
-    <script src="${pageContext.request.contextPath}/js/vendor/angular-1.2.29.min.js" type="text/javascript"></script>
-    <script src="${pageContext.request.contextPath}/js/app.js" type="text/javascript"></script>
+    <script src="${pageContext.request.contextPath}/js/app.js" defer></script>
 </head>
 <body>
     <div id='wrapper'>
-        <section class='api-section' ng-controller='ApiController' ng-cloak>
+        <section class='api-section'>
             <div class='grid-3'>
                 <div id='api-input-container' class='col-1'>
                     <h3 class='section-title' style='padding-top:0px;background:#005588;color:white;'>
@@ -26,206 +22,188 @@
                     </h3>
                     <hr class='section-title-hr'/>
                     <div id='method-selection'>
-                        <input type='radio' name='method' id='validate-method-radio' checked value='validate' ng-model='activeRequestView'/>
+                        <input type='radio' name='method' id='validate-method-radio' checked value='validate'/>
                         <label for='validate-method-radio'>Validate</label>
-                        <input type='radio' name='method' id='citystate-method-radio' value='cityState' ng-model='activeRequestView'/>
+                        <input type='radio' name='method' id='citystate-method-radio' value='citystate'/>
                         <label for='citystate-method-radio'>City/State</label>
-                        <input type='radio' name='method' id='inquiry-method-radio' value='inquiry' ng-model='activeRequestView'/>
+                        <input type='radio' name='method' id='inquiry-method-radio' value='inquiry'/>
                         <label for='inquiry-method-radio'>Zip 9</label>
                     </div>
-                    <div ng-show="activeRequestView == 'validate'">
-                        <form method='post' ng-submit='sendValidateRequest()' autocomplete="off">
-                            <div id='address-input-container' style='height:auto;'>
-                                <div class='f13px-333' style='margin:20px 10px 0 10px'>
-                                    Enter an address below to retrieve the USPS corrected version. In order to obtain a match Address Line 1 must be supplied with either City/State or Zip5.
-                                </div>
-                                <ul class='input-list'>
-                                    <li>
-                                        <label>Address Line 1</label>
-                                        <input ng-model='validateInput.addr1' type='text'/>
-                                    </li>
-                                    <li>
-                                        <label>Address Line 2</label>
-                                        <input ng-model='validateInput.addr2' type='text'/>
-                                    </li>
-                                    <li>
-                                        <label>City</label>
-                                        <input ng-model='validateInput.city' type='text'/>
-                                    </li>
-                                    <li>
-                                        <label>State</label>
-                                        <select ng-model='validateInput.state' name="state">
-                                            <option value=""></option>
-                                            <option value="AA">U.S. Armed Forces - Americas</option>
-                                            <option value="AE">U.S. Armed Forces - Europe</option>
-                                            <option value="AP">U.S. Armed Forces - Pacific</option>
-                                            <option value="AL">Alabama</option>
-                                            <option value="AK">Alaska</option>
-                                            <option value="AZ">Arizona</option>
-                                            <option value="AR">Arkansas</option>
-                                            <option value="CA">California</option>
-                                            <option value="CO">Colorado</option>
-                                            <option value="CT">Connecticut</option>
-                                            <option value="DE">Delaware</option>
-                                            <option value="DC">District of Columbia</option>
-                                            <option value="FL">Florida</option>
-                                            <option value="GA">Georgia</option>
-                                            <option value="HI">Hawaii</option>
-                                            <option value="ID">Idaho</option>
-                                            <option value="IL">Illinois</option>
-                                            <option value="IN">Indiana</option>
-                                            <option value="IA">Iowa</option>
-                                            <option value="KS">Kansas</option>
-                                            <option value="KY">Kentucky</option>
-                                            <option value="LA">Louisiana</option>
-                                            <option value="ME">Maine</option>
-                                            <option value="MD">Maryland</option>
-                                            <option value="MA">Massachusetts</option>
-                                            <option value="MI">Michigan</option>
-                                            <option value="MN">Minnesota</option>
-                                            <option value="MS">Mississippi</option>
-                                            <option value="MO">Missouri</option>
-                                            <option value="MT">Montana</option>
-                                            <option value="NE">Nebraska</option>
-                                            <option value="NV">Nevada</option>
-                                            <option value="NH">New Hampshire</option>
-                                            <option value="NJ">New Jersey</option>
-                                            <option value="NM">New Mexico</option>
-                                            <option selected="selected" value="NY">New York</option>
-                                            <option value="NC">North Carolina</option>
-                                            <option value="ND">North Dakota</option>
-                                            <option value="OH">Ohio</option>
-                                            <option value="OK">Oklahoma</option>
-                                            <option value="OR">Oregon</option>
-                                            <option value="PA">Pennsylvania</option>
-                                            <option value="PR">Puerto Rico</option>
-                                            <option value="RI">Rhode Island</option>
-                                            <option value="SC">South Carolina</option>
-                                            <option value="SD">South Dakota</option>
-                                            <option value="TN">Tennessee</option>
-                                            <option value="TX">Texas</option>
-                                            <option value="UT">Utah</option>
-                                            <option value="VT">Vermont</option>
-                                            <option value="VA">Virginia</option>
-                                            <option value="WA">Washington</option>
-                                            <option value="WV">West Virginia</option>
-                                            <option value="WI">Wisconsin</option>
-                                            <option value="WY">Wyoming</option>
-                                        </select>
-                                    </li>
-                                    <li>
-                                        <label>Zip 5</label>
-                                        <input ng-model='validateInput.zip5' maxlength="5" type='text'/>
-                                    </li>
-                                    <li>
-                                        <button style='margin-top:10px;' class='submit'>Validate Address</button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </form>
-                    </div>
-                    <div ng-show="activeRequestView == 'cityState'">
-                        <form method='post' ng-submit='sendCityStateRequest()' autocomplete="off">
-                            <div class='f13px-333' style='margin:20px 10px 0 10px'>
-                                Enter a Zip 5 to retrieve the corresponding city and state of that Zip.<br/><br/>
-                                </div>
-                            <ul class='input-list'>
-                                <li>
-                                    <label>Zip 5</label>
-                                    <input ng-model='cityStateInput.zip5' maxlength='5' type='text' />
-                                </li>
-                                <li>
-                                    <button style='margin-top:10px;' class='submit'>City State Inquiry</button>
-                                </li>
-                            </ul>
-                        </form>
-                    </div>
-                    <div ng-show="activeRequestView == 'inquiry'">
-                        <form method='post' ng-submit='sendInquiryRequest()' autocomplete="off">
-                            <div class='f13px-333' style='margin:20px 10px 0 10px'>
-                                Enter a Zip 9 code to retrieve matching address records.<br/><br/>
-                                Note that the Zip 9 code does not necessarily map to a specific address.
-                            </div>
-                            <ul class='input-list'>
-                                <li>
-                                    <label>Zip 5</label>
-                                    <input ng-model='inquiryInput.zip5' maxlength="5" type='text'/>
-                                </li>
-                                <li>
-                                    <label>Zip 4</label>
-                                    <input ng-model='inquiryInput.zip4' maxlength="4" type='text'/>
-                                </li>
-                                <li>
-                                    <button style='margin-top:10px;' class='submit'>Zip 9 Inquiry</button>
-                                </li>
-                            </ul>
-                        </form>
-                    </div>
+                    <form data-method='validate' autocomplete="off">
+                        <div class='f13px-333' style='margin:20px 10px 0 10px'>
+                            Enter an address below to retrieve the USPS corrected version. In order to obtain a match Address Line 1 must be supplied with either City/State or Zip5.
+                        </div>
+                        <ul class='input-list'>
+                            <li>
+                                <label>Address Line 1</label>
+                                <input name='addr1' type='text'/>
+                            </li>
+                            <li>
+                                <label>Address Line 2</label>
+                                <input name='addr2' type='text'/>
+                            </li>
+                            <li>
+                                <label>City</label>
+                                <input name='city' type='text'/>
+                            </li>
+                            <li>
+                                <label>State</label>
+                                <select name="state">
+                                    <option value=""></option>
+                                    <option value="AA">U.S. Armed Forces - Americas</option>
+                                    <option value="AE">U.S. Armed Forces - Europe</option>
+                                    <option value="AP">U.S. Armed Forces - Pacific</option>
+                                    <option value="AL">Alabama</option>
+                                    <option value="AK">Alaska</option>
+                                    <option value="AZ">Arizona</option>
+                                    <option value="AR">Arkansas</option>
+                                    <option value="CA">California</option>
+                                    <option value="CO">Colorado</option>
+                                    <option value="CT">Connecticut</option>
+                                    <option value="DE">Delaware</option>
+                                    <option value="DC">District of Columbia</option>
+                                    <option value="FL">Florida</option>
+                                    <option value="GA">Georgia</option>
+                                    <option value="HI">Hawaii</option>
+                                    <option value="ID">Idaho</option>
+                                    <option value="IL">Illinois</option>
+                                    <option value="IN">Indiana</option>
+                                    <option value="IA">Iowa</option>
+                                    <option value="KS">Kansas</option>
+                                    <option value="KY">Kentucky</option>
+                                    <option value="LA">Louisiana</option>
+                                    <option value="ME">Maine</option>
+                                    <option value="MD">Maryland</option>
+                                    <option value="MA">Massachusetts</option>
+                                    <option value="MI">Michigan</option>
+                                    <option value="MN">Minnesota</option>
+                                    <option value="MS">Mississippi</option>
+                                    <option value="MO">Missouri</option>
+                                    <option value="MT">Montana</option>
+                                    <option value="NE">Nebraska</option>
+                                    <option value="NV">Nevada</option>
+                                    <option value="NH">New Hampshire</option>
+                                    <option value="NJ">New Jersey</option>
+                                    <option value="NM">New Mexico</option>
+                                    <option selected="selected" value="NY">New York</option>
+                                    <option value="NC">North Carolina</option>
+                                    <option value="ND">North Dakota</option>
+                                    <option value="OH">Ohio</option>
+                                    <option value="OK">Oklahoma</option>
+                                    <option value="OR">Oregon</option>
+                                    <option value="PA">Pennsylvania</option>
+                                    <option value="PR">Puerto Rico</option>
+                                    <option value="RI">Rhode Island</option>
+                                    <option value="SC">South Carolina</option>
+                                    <option value="SD">South Dakota</option>
+                                    <option value="TN">Tennessee</option>
+                                    <option value="TX">Texas</option>
+                                    <option value="UT">Utah</option>
+                                    <option value="VT">Vermont</option>
+                                    <option value="VA">Virginia</option>
+                                    <option value="WA">Washington</option>
+                                    <option value="WV">West Virginia</option>
+                                    <option value="WI">Wisconsin</option>
+                                    <option value="WY">Wyoming</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label>Zip 5</label>
+                                <input name='zip5' maxlength="5" type='text'/>
+                            </li>
+                            <li>
+                                <button style='margin-top:10px;' class='submit'>Validate Address</button>
+                            </li>
+                        </ul>
+                    </form>
+                    <form data-method='citystate' autocomplete="off" hidden>
+                        <div class='f13px-333' style='margin:20px 10px 0 10px'>
+                            Enter a Zip 5 to retrieve the corresponding city and state of that Zip.<br/><br/>
+                        </div>
+                        <ul class='input-list'>
+                            <li>
+                                <label>Zip 5</label>
+                                <input name='zip5' maxlength='5' type='text'/>
+                            </li>
+                            <li>
+                                <button style='margin-top:10px;' class='submit'>City State Inquiry</button>
+                            </li>
+                        </ul>
+                    </form>
+                    <form data-method='inquiry' autocomplete="off" hidden>
+                        <div class='f13px-333' style='margin:20px 10px 0 10px'>
+                            Enter a Zip 9 code to retrieve matching address records.<br/><br/>
+                            Note that the Zip 9 code does not necessarily map to a specific address.
+                        </div>
+                        <ul class='input-list'>
+                            <li>
+                                <label>Zip 5</label>
+                                <input name='zip5' maxlength="5" type='text'/>
+                            </li>
+                            <li>
+                                <label>Zip 4</label>
+                                <input name='zip4' maxlength="4" type='text'/>
+                            </li>
+                            <li>
+                                <button style='margin-top:10px;' class='submit'>Zip 9 Inquiry</button>
+                            </li>
+                        </ul>
+                    </form>
                 </div>
 
-                <div id='api-response-container' class='col-2 animated' ng-show='responseVisible()'>
-                    <div ng-controller='CityStateResponseController' ng-show="(activeResponseView ==  'cityState')">
-                        <h3 class='section-title' ng-class='statusClass'>{{messageResponse}}</h3>
+                <div id='api-response-container' class='col-2' hidden>
+                    <div id='citystate-response' hidden>
+                        <h3 class='section-title'></h3>
                         <hr class='section-title-hr'/>
                         <div class='section-row f13px-333' style='padding-right:20px;'>
-                            <p>{{message}}</p>
+                            <p data-field='message'></p>
                         </div>
-                        <div ng-show='result.success'>
+                        <div data-if-success>
                             <hr/>
                             <div class='section-row f16px-333'>
-                                <p>{{result.cityName}}, {{result.stateAbbr}}</p>
+                                <p data-field='cityStateLine'></p>
                             </div>
                             <hr/>
                             <div class='section-row f13px-333'>
-                                <p><label class='dd'>City Name:</label> {{result.cityName}}</p>
-                                <p><label class='dd'>City Abbreviation:</label> {{result.cityAbbr}}</p>
-                                <p><label class='dd'>Zipcode:</label> {{result.zipCode}}</p>
-                                <p><label class='dd'>State Abbreviation:</label> {{result.stateAbbr}}</p>
-                                <p><label class='dd'>Mailing Name Indicator:</label> {{result.mailingNameInd}}</p>
-                                <p><label class='dd'>Preferred City:</label> {{result.preferredCity}}</p>
-                                <p><label class='dd'>County Name:</label> {{result.countyName}}</p>
-                                <p><label class='dd'>Zip Class Code:</label> {{result.zipClassDesc}}</p>
-                                <p><label class='dd'>Facility Code:</label> {{result.facility}}</p>
+                                <p><label class='dd'>City Name:</label> <span data-field='cityName'></span></p>
+                                <p><label class='dd'>City Abbreviation:</label> <span data-field='cityAbbr'></span></p>
+                                <p><label class='dd'>Zipcode:</label> <span data-field='zipCode'></span></p>
+                                <p><label class='dd'>State Abbreviation:</label> <span data-field='stateAbbr'></span></p>
+                                <p><label class='dd'>Mailing Name Indicator:</label> <span data-field='mailingNameInd'></span></p>
+                                <p><label class='dd'>Preferred City:</label> <span data-field='preferredCity'></span></p>
+                                <p><label class='dd'>County Name:</label> <span data-field='countyName'></span></p>
+                                <p><label class='dd'>Zip Class Code:</label> <span data-field='zipClassDesc'></span></p>
+                                <p><label class='dd'>Facility Code:</label> <span data-field='facility'></span></p>
                             </div>
                         </div>
                     </div>
 
-                    <div ng-controller='ValidateResponseController'
-                         ng-show="(activeResponseView == 'validate') || (activeResponseView == 'inquiry')">
-                        <h3 class='section-title' ng-class='statusClass'>{{result.status.shortDesc}}</h3>
+                    <div id='address-response' hidden>
+                        <h3 class='section-title'></h3>
                         <hr class='section-title-hr'/>
                         <div class='section-row f13px-333' style='padding-right:20px;'>
-                            <p>{{result.status.longDesc}}</p>
+                            <p data-field='statusDesc'></p>
                         </div>
                         <hr/>
-                        <div ng-show='result.success'>
+                        <div data-if-success>
                             <div class='section-row f16px-333'>
-                                <p>{{result.address.addr1}}<br/>
-                                    {{result.address.city}}, {{result.address.state}} {{result.address.zip5}}<span ng-show="result.address.zip4">-{{result.address.zip4}}</span>
-                                </p>
+                                <p><span data-field='addr1'></span><br/><span data-field='cityStateZip'></span></p>
                             </div>
                             <hr/>
-                        </div>
-                        <div ng-show='result.success'>
                             <div class='section-row f13px-333'>
-                                <p><label class='dd'>City Abbreviation:</label> {{result.detail.standardCityAbbr || result.address.city}}</p>
-                                <p><label class='dd'>FIPS County:</label> {{result.detail.fipsCounty}}</p>
-                                <p><label class='dd'>PO Location:</label> {{result.detail.postOfficeCity}} {{result.detail.postOfficeState}}</p>
-                                <p><label class='dd'>Carrier Route:</label> {{result.detail.carrierRoute}}</p>
-                                <p><label class='dd'>Delivery Point Bar Code:</label> {{result.detail.deliveryBarCode}}</p>
+                                <p><label class='dd'>City Abbreviation:</label> <span data-field='cityAbbr'></span></p>
+                                <p><label class='dd'>FIPS County:</label> <span data-field='fipsCounty'></span></p>
+                                <p><label class='dd'>PO Location:</label> <span data-field='poLocation'></span></p>
+                                <p><label class='dd'>Carrier Route:</label> <span data-field='carrierRoute'></span></p>
+                                <p><label class='dd'>Delivery Point Bar Code:</label> <span data-field='deliveryBarCode'></span></p>
                             </div>
                             <hr/>
                         </div>
-                        <div ng-show='result.footnotes.length > 0'>
-                            <div class='section-row' style='font-size:13px;'>
-                                <div ng-repeat='footnote in result.footnotes'>
-                                    <p style='color:#ff4500'><strong>{{footnote.shortDesc}}</strong></p>
-                                    <p>{{footnote.longDesc}}</p>
-                                </div>
-                            </div>
+                        <div id='footnotes-container' hidden>
+                            <div class='section-row' id='footnotes' style='font-size:13px;'></div>
                             <hr/>
                         </div>
-                        <div id='address-records-container' ng-show='result.records.length'>
+                        <div id='address-records-container' hidden>
                             <div class='section-row'>
                                 <p><span style='font-size:13px;font-weight:bold;color:#058;'>Matching Address Records</span></p>
                             </div>
@@ -258,26 +236,7 @@
                                     <th>High</th>
                                 </tr>
                                 </thead>
-                                <tbody>
-                                <tr ng-repeat='record in result.records'>
-                                    <td>{{record.recordId}}</td>
-                                    <td>{{record.recordType}}</td>
-                                    <td>{{record.primaryLow}}</td>
-                                    <td>{{record.primaryHigh}}</td>
-                                    <td>{{record.primaryParity}}</td>
-                                    <td>{{record.preDir}}</td>
-                                    <td>{{record.streetName}}</td>
-                                    <td>{{record.streetSuffix}}</td>
-                                    <td>{{record.postDir}}</td>
-                                    <td>{{record.unit}}</td>
-                                    <td>{{record.secondaryLow}}</td>
-                                    <td>{{record.secondaryHigh}}</td>
-                                    <td>{{record.secondaryParity}}</td>
-                                    <td>{{record.zip5}}</td>
-                                    <td>{{record.zip4Low}}</td>
-                                    <td>{{record.zip4High}}</td>
-                                </tr>
-                                </tbody>
+                                <tbody id='address-records'></tbody>
                             </table>
                         </div>
                     </div>

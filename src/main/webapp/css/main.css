@@ -194,7 +194,49 @@ label.dd {
 }
 
 #method-selection {
+    display:flex;
     margin:10px 0 0 28px;
+}
+
+/* The radios stay focusable and keyboard-operable; their labels draw the segmented control. */
+#method-selection input[type='radio'] {
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+
+#method-selection label {
+    padding:.4em 1em;
+    margin-left:-1px;
+    border:1px solid #ccc;
+    background:#fff;
+    color:#888;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#method-selection label:hover {
+    background:#eee;
+    border-color:#bbb;
+    color:teal;
+}
+
+#method-selection input:checked + label {
+    position:relative;
+    background:#005588;
+    border-color:#555;
+    color:#fff;
+}
+
+#method-selection input:focus-visible + label {
+    outline:2px solid #005588;
+    outline-offset:2px;
+}
+
+.footnote-title {
+    color:#ff4500;
+    font-weight:bold;
 }
 
 table.light-table {

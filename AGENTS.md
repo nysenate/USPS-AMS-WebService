@@ -47,4 +47,3 @@ Runtime config is `src/main/resources/app.properties`; start from the `app.examp
 - To add an endpoint, subclass `BaseApiController` and register the servlet in `src/main/webapp/WEB-INF/web.xml`. Servlet mappings don't use annotations here.
 - USPS AMS data expires. `AmsNativeProvider.getDataExpireDays()` exposes the remaining days.
 - Jackson is version 3 (`tools.jackson.*`); `com.fasterxml.jackson.*` imports are wrong here. The servlet API is `jakarta.servlet.*`, not `javax.servlet.*`.
-- `src/main/webapp/docs/` is Sphinx HTML output built from `docs/index.rst`. `docs/Makefile` writes to `docs/_build`, so after changing the `.rst` file you have to copy the rebuilt HTML over by hand.

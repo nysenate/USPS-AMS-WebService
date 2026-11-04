@@ -1,151 +1,158 @@
-var ams = angular.module('ams', []);
-var baseApi = contextPath + '/api/';
+'use strict';
 
-ams.filter('statusClassFilter', function(){
-    return function(shortDesc) {
-        switch (shortDesc) {
-            case "No Match" : return 'empty-indication';
-            case "Multiple Matches" :
-            case "Default Match" : return 'warning-indication';
-            case "Exact Match" : return 'success-indication';
-            default : return 'error-indication';
-        }
-    };
-});
+const apiBase = window.contextPath + '/api/';
 
-ams.filter('foundFilter', function(){
-    return function(success) {
-        return (success) ? 'success-indication' : 'error-indication';
+// Keyed by the response-code short description the API returns.
+const statusClasses = {
+    'No Match': 'empty-indication',
+    'Multiple Matches': 'warning-indication',
+    'Default Match': 'warning-indication',
+    'Exact Match': 'success-indication'
+};
+
+// In table column order.
+const recordColumns = [
+    'recordId', 'recordType',
+    'primaryLow', 'primaryHigh', 'primaryParity',
+    'preDir', 'streetName', 'streetSuffix', 'postDir',
+    'unit', 'secondaryLow', 'secondaryHigh', 'secondaryParity',
+    'zip5', 'zip4Low', 'zip4High'
+];
+
+const responseContainer = document.getElementById('api-response-container');
+const cityStatePanel = document.getElementById('citystate-response');
+const addressPanel = document.getElementById('address-response');
+
+const renderers = {
+    validate: renderAddressResponse,
+    inquiry: renderAddressResponse,
+    citystate: renderCityStateResponse
+};
+
+function setTitle(panel, text, statusClass) {
+    const title = panel.querySelector('.section-title');
+    title.textContent = text;
+    title.className = 'section-title ' + statusClass;
+}
+
+function setFields(panel, values) {
+    for (const el of panel.querySelectorAll('[data-field]')) {
+        el.textContent = values[el.dataset.field] ?? '';
     }
-});
+}
 
-ams.controller('ApiController', function($scope, $http) {
-    $scope.validateUrl = baseApi + 'validate?';
-    $scope.cityStateUrl = baseApi + 'citystate?';
-    $scope.inquiryUrl = baseApi + 'inquiry?';
-    $scope.$responseContainer = $('#api-response-container');
+function setSuccessSections(panel, success) {
+    for (const el of panel.querySelectorAll('[data-if-success]')) {
+        el.hidden = !success;
+    }
+}
 
-    $scope.validateInput = {
-        addr1 : '',
-        addr2 : '',
-        city  : '',
-        state : 'NY',
-        zip5  : '',
-        zip4  : ''
-    };
+function renderCityStateResponse(data) {
+    setTitle(cityStatePanel, data.success ? 'Success' : 'Failure',
+        data.success ? 'success-indication' : 'error-indication');
+    setFields(cityStatePanel, {
+        ...data,
+        message: data.success ? 'The zip code was matched to a city and state.'
+                              : 'The zip code was not matched to a city and state.',
+        cityStateLine: data.success ? `${data.cityName}, ${data.stateAbbr}` : ''
+    });
+    setSuccessSections(cityStatePanel, data.success);
+    return cityStatePanel;
+}
 
-    $scope.cityStateInput = {
-        zip5  : ''
-    };
+function renderAddressResponse(data) {
+    setTitle(addressPanel, data.status.shortDesc, statusClasses[data.status.shortDesc] ?? 'error-indication');
 
-    $scope.inquiryInput = {
-        zip5  : '',
-        zip4  : ''
-    };
+    const address = data.address ?? {};
+    const detail = data.detail ?? {};
+    setFields(addressPanel, {
+        statusDesc: data.status.longDesc,
+        addr1: address.addr1,
+        cityStateZip: data.success
+            ? `${address.city}, ${address.state} ${address.zip5}` + (address.zip4 ? `-${address.zip4}` : '')
+            : '',
+        cityAbbr: detail.standardCityAbbr || address.city,
+        fipsCounty: detail.fipsCounty,
+        poLocation: [detail.postOfficeCity, detail.postOfficeState].filter(Boolean).join(' '),
+        carrierRoute: detail.carrierRoute,
+        deliveryBarCode: detail.deliveryBarCode
+    });
+    setSuccessSections(addressPanel, data.success);
 
-    $scope.activeRequestView = 'validate';
-    $scope.activeResponseView = '';
+    const footnotes = data.footnotes ?? [];
+    document.getElementById('footnotes').replaceChildren(...footnotes.map(footnote => {
+        const item = document.createElement('div');
+        const title = document.createElement('p');
+        title.className = 'footnote-title';
+        title.textContent = footnote.shortDesc;
+        const desc = document.createElement('p');
+        desc.textContent = footnote.longDesc;
+        item.append(title, desc);
+        return item;
+    }));
+    document.getElementById('footnotes-container').hidden = footnotes.length === 0;
 
-    $scope.sendValidateRequest = function() {
-        var url = this.validateUrl + $.param($scope.validateInput);
-        $http.get(url)
-            .success(function(data) {
-                $scope.activeResponseView = 'validate';
-                $scope.$broadcast('validateResponse', data);
-            })
-            .error(function() {
-                $scope.alertDefaultError();
-            });
-    };
+    const records = data.records ?? [];
+    document.getElementById('address-records').replaceChildren(...records.map(record => {
+        const row = document.createElement('tr');
+        for (const column of recordColumns) {
+            row.insertCell().textContent = record[column] ?? '';
+        }
+        return row;
+    }));
+    document.getElementById('address-records-container').hidden = records.length === 0;
 
-    $scope.sendCityStateRequest = function() {
-        var url = this.cityStateUrl + $.param($scope.cityStateInput);
-        $http.get(url)
-            .success(function(data) {
-                $scope.activeResponseView = 'cityState';
-                $scope.$broadcast('cityStateResponse', data);
-            })
-            .error(function() {
-                $scope.alertDefaultError();
-            });
-    };
+    return addressPanel;
+}
 
-    $scope.sendInquiryRequest = function() {
-        var url = this.inquiryUrl + $.param($scope.inquiryInput);
-        $http.get(url)
-            .success(function(data) {
-                $scope.activeResponseView = 'inquiry';
-                $scope.$broadcast('validateResponse', data);
-            })
-            .error(function() {
-                $scope.alertDefaultError();
-            });
-    };
+function showPanel(panel) {
+    cityStatePanel.hidden = panel !== cityStatePanel;
+    addressPanel.hidden = panel !== addressPanel;
+    responseContainer.hidden = false;
+    window.scrollTo(0, 0);
+    responseContainer.classList.add('bounce-in-anim');
+}
 
-    $scope.responseVisible = function() {
-        return this.activeResponseView != null && this.activeResponseView != '';
-    };
+async function submitForm(event) {
+    event.preventDefault();
+    const form = event.target;
+    const method = form.dataset.method;
+    const params = new URLSearchParams(new FormData(form));
 
-    $scope.alertDefaultError = function() {
+    let data;
+    try {
+        const response = await fetch(`${apiBase}${method}?${params}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        data = await response.json();
+    }
+    catch (error) {
+        console.error(error);
         alert('Unable to get response. The server may be temporarily offline.');
-    };
-
-    $scope.replayAnimation = function() {
-        window.scrollTo(0, 0);
-        $scope.$responseContainer.addClass('bounce-in-anim');
+        return;
     }
-});
+    showPanel(renderers[method](data));
+}
 
-ams.controller('ValidateResponseController', function($scope, $filter) {
-    $scope.statusClass = '';
-
-    $scope.$on('validateResponse', function(event, data) {
-        $scope.result = data;
-        if ($scope.result != null) {
-            $scope.statusClass = $filter('statusClassFilter')($scope.result.status.shortDesc);
-        }
-        $scope.replayAnimation();
-    });
-});
-
-ams.controller('CityStateResponseController', function($scope, $filter) {
-    $scope.statusClass = '';
-    $scope.messageResponse= '';
-    $scope.message= '';
-
-    $scope.$on('cityStateResponse', function(event, data) {
-        $scope.result = data;
-        if ($scope.result != null) {
-            $scope.statusClass = $filter('foundFilter')($scope.result.success);
-            $scope.messageResponse = ($scope.result.success) ? 'Success' : 'Failure';
-            $scope.message = ($scope.result.success) ?
-                'The zip code was matched to a city and state.' : 'The zip code was not matched to a city and state.';
-        }
-        $scope.replayAnimation();
-    });
-});
-
-$(document).ready(function(){
-
-    setUpAnimations();
-    setUpjQueryUi();
-
-    /**
-     * Used to setup event handlers to reset animations so that they
-     * can replay when needed.
-     */
-    function setUpAnimations() {
-
-        var $animated = $('.animated');
-        $animated.on('animationend', function() {
-            $animated.removeClass('bounce-in-anim');
-        });
+function showForm(method) {
+    for (const form of document.querySelectorAll('form[data-method]')) {
+        form.hidden = form.dataset.method !== method;
     }
+}
 
-    /**
-     * All elements that use jQuery UI are initialized here.
-     */
-    function setUpjQueryUi() {
-        $('#method-selection').buttonset();
-    }
+for (const form of document.querySelectorAll('form[data-method]')) {
+    form.addEventListener('submit', submitForm);
+}
+
+for (const radio of document.querySelectorAll('input[name=method]')) {
+    radio.addEventListener('change', () => showForm(radio.value));
+}
+
+// The browser can restore a different checked radio on back/forward navigation.
+showForm(document.querySelector('input[name=method]:checked').value);
+
+// Removing the class once it finishes lets the next response replay it.
+responseContainer.addEventListener('animationend', () => {
+    responseContainer.classList.remove('bounce-in-anim');
 });
