@@ -9,8 +9,7 @@
 html,
 button,
 input,
-select,
-textarea {
+select {
     color: #222;
 }
 
@@ -20,13 +19,8 @@ body {
     font-family:"Source Sans Pro", sans-serif;
 }
 
-p, pre {
+p {
     margin:0.5em 0;
-}
-
-::-moz-selection {
-    background: #b3d4fc;
-    text-shadow: none;
 }
 
 ::selection {
@@ -47,23 +41,6 @@ img {
     vertical-align: middle;
 }
 
-fieldset {
-    border: 0;
-    margin: 0;
-    padding: 0;
-}
-
-textarea {
-    resize: vertical;
-}
-
-.chromeframe {
-    margin: 0.2em 0;
-    background: #ccc;
-    color: #000;
-    padding: 0.2em 0;
-}
-
 
 /* ==========================================================================
    Author's custom styles
@@ -78,11 +55,6 @@ body {
     background: rgba(229,229,229, 0.6);
     margin:0;
     padding:0;
-}
-
-.f13px-111 {
-    font-size:13px;
-    color:#111;
 }
 
 .f13px-333 {
@@ -126,12 +98,10 @@ ul.input-list li input[type='text'], ul.input-list li select {
     background:white;
     padding-left:5px;
     box-sizing: border-box;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
     margin-bottom:5px;
 }
 
-button.submit, button.submit.mini {
+button.submit {
     text-align: center;
     background: #799933;
     color: white;
@@ -175,16 +145,8 @@ h3.empty-indication {
     background:#555;
 }
 
-h3.failure-indication {
-    background:orange;
-}
-
 h3.error-indication {
     background:#CC333F;
-}
-
-h3.default-indication {
-    background:#0e4e5a;
 }
 
 hr.section-title-hr {
@@ -203,9 +165,11 @@ label.dd {
     padding: 5px 10px 5px 10px;
 }
 
-.col-1, .col-2, .col-3 {
+.col-1, .col-2 {
     background:#fefefe;
     box-shadow:2px 2px 10px #ccc;
+    min-height:550px;
+    overflow-y: auto;
 }
 
 .grid-3 {
@@ -218,19 +182,9 @@ label.dd {
     width:280px;
 }
 
-.col-1, .col-2 {
-    min-height:550px;
-    overflow-y: auto;
-}
-
 .col-2 {
     margin-left:300px;
     width:600px;
-}
-
-.col-3 {
-    margin:20px 0;
-    width: 630px;
 }
 
 .grid-3:after {
@@ -260,10 +214,6 @@ table.light-table tbody tr:nth-child(even) {
     background:#eee;
 }
 
-table.light-table tbody tr td:not(:last-child) {
-
-}
-
 table.light-table tbody tr td {
     font-size:13px;
     color:#333;
@@ -283,118 +233,9 @@ table.light-table tbody tr td {
     }
 }
 
-@-webkit-keyframes bounce-in {
-    0%, 100%{
-        opacity:1; top:0;
-    }
-    50% {
-        opacity:0.8; top:10px;
-    }
-}
-
 .bounce-in-anim {
     position:relative;
-
-    -webkit-animation-name:bounce-in;
-    -moz-animation-name:bounce-in;
-    -ms-animation-name:bounce-in;
-    -o-animation-name:bounce-in;
-    animation-name: bounce-in;
-
-    -webkit-animation-iteration-count:1;
-    -moz-animation-iteration-count:1;
-    -ms-animation-iteration-count:1;
-    -o-animation-iteration-count:1;
-    animation-iteration-count:1;
-
-    -webkit-animation-timing-function:ease-out;
-    -moz-animation-timing-function:ease-out;
-    -ms-animation-timing-function:ease-out;
-    -o-animation-timing-function:ease-out;
-    animation-timing-function:ease-out;
-
-    -webkit-animation-duration:.2s;
-    -moz-animation-duration:.2s;
-    -ms-animation-duration:.2s;
-    -o-animation-duration:.2s;
-    animation-duration:.2s;
-}
-
-/* ==========================================================================
-   Media Queries
-   ========================================================================== */
-
-@media only screen and (min-width: 35em) {
-
-}
-
-@media print,
-       (-o-min-device-pixel-ratio: 5/4),
-       (-webkit-min-device-pixel-ratio: 1.25),
-       (min-resolution: 120dpi) {
-
-}
-
-/* ==========================================================================
-   Helper classes
-   ========================================================================== */
-
-.ir {
-    background-color: transparent;
-    border: 0;
-    overflow: hidden;
-    *text-indent: -9999px;
-}
-
-.ir:before {
-    content: "";
-    display: block;
-    width: 0;
-    height: 150%;
-}
-
-.hidden {
-    display: none !important;
-    visibility: hidden;
-}
-
-.visuallyhidden {
-    border: 0;
-    clip: rect(0 0 0 0);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-}
-
-.visuallyhidden.focusable:active,
-.visuallyhidden.focusable:focus {
-    clip: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    position: static;
-    width: auto;
-}
-
-.invisible {
-    visibility: hidden;
-}
-
-.clearfix:before,
-.clearfix:after {
-    content: " ";
-    display: table;
-}
-
-.clearfix:after {
-    clear: both;
-}
-
-.clearfix {
-    *zoom: 1;
+    animation: bounce-in .2s ease-out 1;
 }
 
 /* ==========================================================================
@@ -427,10 +268,9 @@ table.light-table tbody tr td {
     }
 
     /*
-     * Don't show links for images, or javascript/internal links
+     * Don't show links for javascript/internal links
      */
 
-    .ir a:after,
     a[href^="javascript:"]:after,
     a[href^="#"]:after {
         content: "";

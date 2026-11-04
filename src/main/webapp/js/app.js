@@ -96,7 +96,7 @@ ams.controller('ApiController', function($scope, $http) {
     }
 });
 
-ams.controller('ValidateResponseController', function($scope, $http, $filter) {
+ams.controller('ValidateResponseController', function($scope, $filter) {
     $scope.statusClass = '';
 
     $scope.$on('validateResponse', function(event, data) {
@@ -108,7 +108,7 @@ ams.controller('ValidateResponseController', function($scope, $http, $filter) {
     });
 });
 
-ams.controller('CityStateResponseController', function($scope, $http, $filter) {
+ams.controller('CityStateResponseController', function($scope, $filter) {
     $scope.statusClass = '';
     $scope.messageResponse= '';
     $scope.message= '';
@@ -125,18 +125,6 @@ ams.controller('CityStateResponseController', function($scope, $http, $filter) {
     });
 });
 
-ams.controller('InquiryResponseController', function($scope, $http, $filter) {
-    $scope.statusClass = '';
-
-    $scope.$on('validateResponse', function(event, data) {
-        $scope.result = data;
-        if ($scope.result != null) {
-            $scope.statusClass = $filter('statusClassFilter')($scope.result.status.shortDesc);
-        }
-        $scope.replayAnimation();
-    });
-});
-
 $(document).ready(function(){
 
     setUpAnimations();
@@ -148,19 +136,9 @@ $(document).ready(function(){
      */
     function setUpAnimations() {
 
-        $animated = $('.animated');
-        function removeAnimations() {
+        var $animated = $('.animated');
+        $animated.on('animationend', function() {
             $animated.removeClass('bounce-in-anim');
-        }
-
-        $animated.bind('webkitAnimationEnd', function() {
-            removeAnimations();
-        }).bind('oanimationend', function() {
-            removeAnimations();
-        }).bind('msAnimationEnd', function() {
-            removeAnimations();
-        }).bind('animationend', function() {
-            removeAnimations();
         });
     }
 
