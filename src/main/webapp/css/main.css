@@ -1,7 +1,7 @@
 /*-------------------------------------------------------
   Web Fonts
 --------------------------------------------------------*/
-@import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,600);
+@import url(https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,700);
 
 /*-------------------------------------------------------
   HTML5 Boilerplate
@@ -22,12 +22,6 @@ select {
 
 button {
     cursor: pointer;
-}
-
-body {
-    font-size: 1em;
-    line-height: 1.4;
-    font-family:"Source Sans Pro", sans-serif;
 }
 
 p {
@@ -56,16 +50,12 @@ img {
 /* ==========================================================================
    Author's custom styles
    ========================================================================== */
-html {
-    margin:0;
-    padding:0;
-    height:100%;
-}
-
 body {
+    font-size: 1em;
+    line-height: 1.4;
+    font-family:"Source Sans Pro", sans-serif;
     background: rgba(229,229,229, 0.6);
     margin:0;
-    padding:0;
 }
 
 .f13px-333 {
@@ -76,11 +66,6 @@ body {
 .f16px-333 {
     font-size:16px;
     color:#333;
-}
-
-#wrapper {
-    min-height:100%;
-    position:relative;
 }
 
 .api-section {
@@ -99,7 +84,6 @@ ul.input-list li label {
 }
 
 ul.input-list li input[type='text'], ul.input-list li select {
-    outline: 0;
     width:250px;
     font-size:14px;
     border: 1px solid #ddd;
@@ -112,14 +96,18 @@ ul.input-list li input[type='text'], ul.input-list li select {
     margin-bottom:5px;
 }
 
+ul.input-list li input[type='text']:focus-visible,
+ul.input-list li select:focus-visible,
+button.submit:focus-visible {
+    outline:2px solid #005588;
+    outline-offset:2px;
+}
+
 button.submit {
-    text-align: center;
     background: #799933;
     color: white;
     border: 0;
-    outline: 0;
     font-size: 14px;
-    font-family: 'Source Sans Pro', sans-serif;
     padding: 7px 20px;
     width: 250px;
     font-weight: bold;
@@ -130,15 +118,10 @@ button.submit:hover{
     background: #7BA838;
 }
 
-button.submit[disabled] {
-    background: #aaa;
-}
-
 h3.section-title {
     font-size:16px;
     margin:0;
     padding:8px 0 8px 10px;
-    background:#efefef;
     text-shadow: 0 0 1px #aaa;
     font-weight: normal;
     color:white;
@@ -161,8 +144,6 @@ h3.error-indication {
 }
 
 hr.section-title-hr {
-    margin:0;
-    padding:0;
     border-top:1px solid #666;
 }
 
@@ -188,7 +169,6 @@ label.dd {
 }
 
 .col-1 {
-    float:left;
     position:fixed;
     width:280px;
 }
@@ -196,12 +176,6 @@ label.dd {
 .col-2 {
     margin-left:300px;
     width:600px;
-}
-
-.grid-3:after {
-    content: "";
-    display: table;
-    clear:both;
 }
 
 #method-selection {
@@ -308,38 +282,6 @@ table.light-table tbody tr td {
         background: white !important;
     }
 
-    a,
-    a:visited {
-        text-decoration: underline;
-    }
-
-    a[href]:after {
-        content: " (" attr(href) ")";
-    }
-
-    abbr[title]:after {
-        content: " (" attr(title) ")";
-    }
-
-    /*
-     * Don't show links for javascript/internal links
-     */
-
-    a[href^="javascript:"]:after,
-    a[href^="#"]:after {
-        content: "";
-    }
-
-    pre,
-    blockquote {
-        border: 1px solid #999;
-        page-break-inside: avoid;
-    }
-
-    thead {
-        display: table-header-group; /* h5bp.com/t */
-    }
-
     tr,
     img {
         page-break-inside: avoid;
@@ -354,13 +296,11 @@ table.light-table tbody tr td {
     }
 
     p,
-    h2,
     h3 {
         orphans: 3;
         widows: 3;
     }
 
-    h2,
     h3 {
         page-break-after: avoid;
     }
